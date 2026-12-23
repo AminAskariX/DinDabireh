@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "unicode-17-avestan",
+      "title": "The Unicode Standard",
+      "edition": "17.0.0",
+      "locator": "Chapter 10, section 10.7.1, pp. 538–539",
+      "url": "https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-10/",
+      "scope": "encoding",
+      "review": "source-checked",
+      "redistribution": "reference-only"
+    },
+    {
+      "id": "unicode-17-ucd",
+      "title": "Unicode Character Database",
+      "edition": "17.0.0",
+      "locator": "UnicodeData.txt; U+10B00–U+10B3F",
+      "url": "https://www.unicode.org/Public/17.0.0/ucd/UnicodeData.txt",
+      "scope": "encoding",
+      "review": "pending",
+      "redistribution": "reference-only"
+    },
+    {
+      "id": "ut-avestan",
+      "title": "Avestan Online",
+      "edition": "online; edition details pending",
+      "locator": "course index",
+      "url": "https://lrc.la.utexas.edu/eieol/aveol",
+      "scope": "linguistics",
+      "review": "pending",
+      "redistribution": "reference-only"
+    }
+  ]
+}
