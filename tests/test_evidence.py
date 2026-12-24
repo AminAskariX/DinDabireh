@@ -71,9 +71,35 @@ class EvidenceTests(unittest.TestCase):
             self.check()
 
     def test_unresolved_language(self):
+        self.sources["ut-avestan"]["review"] = "source-checked"
+        self.record["evidence"][0]["sourceId"] = "ut-avestan"
         self.record.update(kind="translation", language="undetermined", original="TEST ONLY", scheme="test",
                            review={"status":"specialist-reviewed","reviewer":"TEST ONLY","date":"2026-01-01"})
         with self.assertRaisesRegex(ValueError, "classification"):
+            self.check(True)
+
+    def test_registry_invalid_enums(self):
+        for key in ("scope", "review", "redistribution"):
+            with self.subTest(key=key):
+                registry = copy.deepcopy(self.registry)
+                registry["sources"][0][key] = "TEST INVALID"
+                with self.assertRaisesRegex(ValueError, "Invalid source " + key):
+                    validate_registry(registry)
+
+    def test_registry_whitespace_id(self):
+        self.registry["sources"][0]["id"] += " "
+        with self.assertRaisesRegex(ValueError, "whitespace"):
+            validate_registry(self.registry)
+
+    def test_blank_reviewer(self):
+        self.record["review"] = {"status": "specialist-reviewed", "reviewer": " ", "date": "2026-01-01"}
+        with self.assertRaisesRegex(ValueError, "Blank specialist reviewer"):
+            self.check()
+
+    def test_encoding_only_linguistic_claim(self):
+        self.record.update(kind="translation", language="old-avestan", original="TEST ONLY", scheme="test",
+                           review={"status":"specialist-reviewed","reviewer":"TEST ONLY","date":"2026-01-01"})
+        with self.assertRaisesRegex(ValueError, "requires a linguistic source"):
             self.check(True)
 
 if __name__ == "__main__":
