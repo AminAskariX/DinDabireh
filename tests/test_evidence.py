@@ -55,6 +55,19 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "redistribution"):
             self.check(True)
 
+    def test_embedded_original_requires_redistribution_permission(self):
+        source = self.sources["ut-avestan"]
+        source["review"] = "source-checked"
+        self.record["evidence"][0]["sourceId"] = "ut-avestan"
+        self.record.update(kind="translation", language="old-avestan",
+                           original="TEST ONLY", scheme="test",
+                           review={"status":"specialist-reviewed","reviewer":"TEST ONLY","date":"2026-01-01"})
+        self.check()
+        with self.assertRaisesRegex(ValueError, "redistribution"):
+            self.check(True)
+        source["redistribution"] = "permitted"
+        self.check(True)
+
     def test_translation_requires_original(self):
         self.record.update(kind="translation", language="old-avestan", scheme="test")
         with self.assertRaises(ValidationError):
@@ -72,6 +85,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_unresolved_language(self):
         self.sources["ut-avestan"]["review"] = "source-checked"
+        self.sources["ut-avestan"]["redistribution"] = "permitted"
         self.record["evidence"][0]["sourceId"] = "ut-avestan"
         self.record.update(kind="translation", language="undetermined", original="TEST ONLY", scheme="test",
                            review={"status":"specialist-reviewed","reviewer":"TEST ONLY","date":"2026-01-01"})
@@ -97,6 +111,7 @@ class EvidenceTests(unittest.TestCase):
             self.check()
 
     def test_encoding_only_linguistic_claim(self):
+        self.sources["unicode-17-avestan"]["redistribution"] = "permitted"
         self.record.update(kind="translation", language="old-avestan", original="TEST ONLY", scheme="test",
                            review={"status":"specialist-reviewed","reviewer":"TEST ONLY","date":"2026-01-01"})
         with self.assertRaisesRegex(ValueError, "requires a linguistic source"):
