@@ -52,9 +52,10 @@ def validate_record(record, validator, sources, publication=False):
         if publication:
             if source["review"] not in ("source-checked", "specialist-reviewed"):
                 raise ValueError("Unreviewed source")
-            # Until citation roles are modeled, conservatively require permission
-            # from every cited source when reproducing original text.
-            if (record["kind"] == "source-text" or "original" in record) and source["redistribution"] not in ("public-domain", "permitted"):
+            # Legacy v1 citations have no role and retain the conservative gate.
+            reproduces_text = record["kind"] == "source-text" or "original" in record
+            supplies_original = citation.get("role") in (None, "original-text", "both")
+            if reproduces_text and supplies_original and source["redistribution"] not in ("public-domain", "permitted"):
                 raise ValueError("Source text redistribution not authorized")
     if publication:
         if record["kind"] != "encoding" and not linguistic_source:
@@ -66,15 +67,21 @@ def validate_record(record, validator, sources, publication=False):
             raise ValueError("Language classification unresolved")
 
 def main():
-    schema = load(ROOT / "schemas/evidence-v1.schema.json")
-    Draft202012Validator.check_schema(schema)
-    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    validators = {}
+    for version in (1, 2):
+        schema = load(ROOT / f"schemas/evidence-v{version}.schema.json")
+        Draft202012Validator.check_schema(schema)
+        validators[version] = Draft202012Validator(schema, format_checker=FormatChecker())
     sources = validate_registry(load(ROOT / "data/sources.json"))
     args = sys.argv[1:]
     publication = "--publication" in args
     for path in args:
         if path != "--publication":
-            validate_record(load(path), validator, sources, publication)
+            record = load(path)
+            # Any explicit role selects v2; mixed or invalid roles fail schema validation.
+            citations = record.get("evidence", []) if isinstance(record, dict) else []
+            version = 2 if isinstance(citations, list) and any(isinstance(c, dict) and "role" in c for c in citations) else 1
+            validate_record(record, validators[version], sources, publication)
     print("Registry, schema and supplied records validated; not a scholarly review.")
 
 if __name__ == "__main__":
