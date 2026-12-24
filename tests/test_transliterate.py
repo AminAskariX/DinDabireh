@@ -36,3 +36,26 @@ class TransliterationTests(unittest.TestCase):
             self.assertEqual(result["tokens"][0]["status"], "language-mismatch")
             self.assertFalse(result["complete"])
         self.assertEqual(self.run_engine(char, mappings)["output"], "TEST")
+
+    def test_logical_order_and_code_point_offsets(self):
+        char = chr(0x10B00)
+        original = "A" + char + "\u200f" + "e\u0301\n" + char
+        result = self.run_engine(original, {
+            char: Mapping("TEST", "fixture", "row 1", "independently-reviewed")
+        })
+        self.assertEqual(result["original"], original)
+        self.assertEqual(result["indexUnit"], "unicode-code-point")
+        self.assertEqual([t["index"] for t in result["tokens"]], list(range(len(original))))
+        self.assertEqual("".join(t["original"] for t in result["tokens"]), original)
+        self.assertEqual(result["output"], original.replace(char, "TEST"))
+        self.assertFalse(result["complete"])
+
+    def test_invalid_evidence_rejected(self):
+        char = chr(0x10B00)
+        for entry in (
+            Mapping("TEST", "unknown", "row 1", "independently-reviewed"),
+            Mapping("TEST", "fixture", " ", "independently-reviewed"),
+            Mapping(" ", "fixture", "row 1", "independently-reviewed"),
+        ):
+            with self.subTest(entry=entry), self.assertRaises(ValueError):
+                self.run_engine(char, {char: entry})
