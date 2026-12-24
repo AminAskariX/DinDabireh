@@ -52,7 +52,9 @@ def validate_record(record, validator, sources, publication=False):
         if publication:
             if source["review"] not in ("source-checked", "specialist-reviewed"):
                 raise ValueError("Unreviewed source")
-            if record["kind"] == "source-text" and source["redistribution"] not in ("public-domain", "permitted"):
+            # Until citation roles are modeled, conservatively require permission
+            # from every cited source when reproducing original text.
+            if (record["kind"] == "source-text" or "original" in record) and source["redistribution"] not in ("public-domain", "permitted"):
                 raise ValueError("Source text redistribution not authorized")
     if publication:
         if record["kind"] != "encoding" and not linguistic_source:
