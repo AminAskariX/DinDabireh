@@ -1,0 +1,37 @@
+"""Mechanical transliteration using externally reviewed mappings, never inferred names."""
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Mapping:
+    target: str
+    source_id: str
+    locator: str
+    review: str
+
+def transliterate(original, mappings, *, language, scheme, source_ids):
+    if language not in {"old-avestan", "younger-avestan", "pazand"}:
+        raise ValueError("Explicit language required")
+    if not scheme.strip():
+        raise ValueError("Explicit scheme required")
+    for char, entry in mappings.items():
+        if len(char) != 1 or not 0x10B00 <= ord(char) <= 0x10B35:
+            raise ValueError("Invalid mapping key")
+        if (entry.review != "independently-reviewed" or
+                entry.source_id not in source_ids or not entry.locator.strip()
+                or not entry.target.strip()):
+            raise ValueError("Mapping lacks reviewed evidence")
+    tokens = []
+    for index, char in enumerate(original):
+        entry = mappings.get(char)
+        tokens.append({
+            "index": index, "original": char,
+            "output": entry.target if entry else char,
+            "status": "mapped" if entry else "preserved",
+            "sourceId": entry.source_id if entry else None,
+            "locator": entry.locator if entry else None,
+        })
+    return {"original": original, "language": language, "scheme": scheme,
+            "direction": "rtl", "tokens": tokens,
+            "complete": all(t["status"] == "mapped" or
+                            t["original"].isspace() for t in tokens),
+            "output": "".join(t["output"] for t in tokens)}
