@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DinDabireh evidence record v2 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "kind",
+    "language",
+    "value",
+    "evidence",
+    "review"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "encoding",
+        "source-text",
+        "transliteration",
+        "translation",
+        "reconstructed-pronunciation",
+        "liturgical-pronunciation"
+      ]
+    },
+    "language": {
+      "enum": [
+        "old-avestan",
+        "younger-avestan",
+        "pazand",
+        "undetermined",
+        "not-applicable"
+      ]
+    },
+    "value": {
+      "type": "string",
+      "minLength": 1
+    },
+    "original": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scheme": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "locator",
+          "role"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "original-text",
+              "supporting-reference",
+              "both"
+            ]
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "source-checked",
+            "specialist-reviewed",
+            "disputed"
+          ]
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "specialist-reviewed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reviewer",
+              "date"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "transliteration",
+              "translation",
+              "reconstructed-pronunciation",
+              "liturgical-pronunciation"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "original",
+          "scheme"
+        ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "kind": {
+                "const": "source-text"
+              }
+            }
+          },
+          {
+            "required": [
+              "original"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "enum": [
+                    "original-text",
+                    "both"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
