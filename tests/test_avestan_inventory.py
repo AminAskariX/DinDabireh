@@ -10,7 +10,7 @@ def fixture():
         if 0x10B36 <= cp <= 0x10B38:
             continue
         category = "Lo" if cp <= 0x10B35 else "Po"
-        rows.append(";".join([f"{cp:X}", "TEST ONLY", category, "0", "R"] + [""] * 10))
+        rows.append(";".join([f"{cp:X}", "TEST ONLY", category, "0", "R" if category == "Lo" else "ON"] + [""] * 10))
     return ("\n".join(rows) + "\n").encode("utf-8")
 
 class InventoryTests(unittest.TestCase):
@@ -46,6 +46,12 @@ class InventoryTests(unittest.TestCase):
     def test_category(self):
         with self.assertRaisesRegex(ValueError, "category"):
             build_inventory(fixture().replace(b";Lo;", b";Po;", 1))
+
+    def test_bidi(self):
+        with self.assertRaisesRegex(ValueError, "bidirectional"):
+            build_inventory(fixture().replace(b";Lo;0;R;", b";Lo;0;L;", 1))
+        with self.assertRaisesRegex(ValueError, "bidirectional"):
+            build_inventory(fixture().replace(b";Po;0;ON;", b";Po;0;R;", 1))
 
     def test_malformed(self):
         with self.assertRaisesRegex(ValueError, "Malformed"):
