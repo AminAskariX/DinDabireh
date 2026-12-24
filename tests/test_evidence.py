@@ -117,5 +117,62 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires a linguistic source"):
             self.check(True)
 
+
+class CitationRoleTests(unittest.TestCase):
+    def setUp(self):
+        schema = load(ROOT / "schemas/evidence-v2.schema.json")
+        Draft202012Validator.check_schema(schema)
+        self.validator = Draft202012Validator(schema, format_checker=FormatChecker())
+        self.sources = {
+            "original": {"scope": "linguistics", "review": "source-checked", "redistribution": "permitted"},
+            "reference": {"scope": "linguistics", "review": "source-checked", "redistribution": "reference-only"},
+        }
+        self.record = {
+            "id": "synthetic-v2", "kind": "translation", "language": "old-avestan",
+            "value": "TEST ONLY", "original": "TEST ONLY", "scheme": "test",
+            "evidence": [
+                {"sourceId": "original", "locator": "test", "role": "original-text"},
+                {"sourceId": "reference", "locator": "test", "role": "supporting-reference"},
+            ],
+            "review": {"status": "specialist-reviewed", "reviewer": "TEST ONLY", "date": "2026-01-01"},
+        }
+
+    def check(self):
+        validate_record(self.record, self.validator, self.sources, True)
+
+    def test_reference_only_support_is_allowed(self):
+        self.check()
+
+    def test_restricted_original_is_rejected(self):
+        self.sources["original"]["redistribution"] = "reference-only"
+        with self.assertRaisesRegex(ValueError, "redistribution"):
+            self.check()
+
+    def test_both_role_requires_permission(self):
+        self.record["evidence"][1]["role"] = "both"
+        with self.assertRaisesRegex(ValueError, "redistribution"):
+            self.check()
+
+    def test_missing_original_role(self):
+        self.record["evidence"][0]["role"] = "supporting-reference"
+        with self.assertRaises(ValidationError):
+            self.check()
+
+    def test_mixed_versions_rejected(self):
+        del self.record["evidence"][1]["role"]
+        with self.assertRaises(ValidationError):
+            self.check()
+
+    def test_pending_support_rejected(self):
+        self.sources["reference"]["review"] = "pending"
+        with self.assertRaisesRegex(ValueError, "Unreviewed source"):
+            self.check()
+
+    def test_invalid_role_rejected(self):
+        self.record["evidence"][1]["role"] = "unknown"
+        with self.assertRaises(ValidationError):
+            self.check()
+
+
 if __name__ == "__main__":
     unittest.main()
