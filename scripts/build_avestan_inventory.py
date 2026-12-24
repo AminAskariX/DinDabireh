@@ -42,7 +42,8 @@ def build_inventory(raw):
             if fields[4] != expected_bidi:
                 raise ValueError("Unexpected bidirectional class")
             entry.update(character=chr(cp), name=fields[1],
-                         generalCategory=category, bidiClass=fields[4])
+                         generalCategory=category, bidiClass=fields[4],
+                         pazandSpecific=(cp == 0x10B35))
         entries.append(entry)
     return {
         "targetUnicodeVersion": "17.0.0",
