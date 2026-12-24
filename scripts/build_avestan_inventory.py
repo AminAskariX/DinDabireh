@@ -38,6 +38,9 @@ def build_inventory(raw):
             expected_category = "Lo" if cp <= 0x10B35 else "Po"
             if category != expected_category:
                 raise ValueError("Unexpected general category")
+            expected_bidi = "R" if category == "Lo" else "ON"
+            if fields[4] != expected_bidi:
+                raise ValueError("Unexpected bidirectional class")
             entry.update(character=chr(cp), name=fields[1],
                          generalCategory=category, bidiClass=fields[4])
         entries.append(entry)
@@ -53,8 +56,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ucd", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--expected-sha256", required=True, help="Independently verified upstream file digest")
     args = parser.parse_args()
-    inventory = build_inventory(args.ucd.read_bytes())
+    raw = args.ucd.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != args.expected_sha256.lower():
+        parser.error("UCD SHA-256 mismatch")
+    inventory = build_inventory(raw)
     args.output.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
