@@ -65,3 +65,22 @@ class TransliterationTests(unittest.TestCase):
         for char in (chr(0x10B36), chr(0x10B39), "A", "", "AB"):
             with self.subTest(char=char), self.assertRaises(ValueError):
                 self.run_engine(char, {char: entry})
+
+    def test_explicit_language_and_scheme_required(self):
+        for language, scheme in (("avestan", "test"), ("pazand", " "), ("", "test")):
+            with self.subTest(language=language, scheme=scheme), self.assertRaises(ValueError):
+                transliterate("", {}, language=language, scheme=scheme, source_ids=set())
+
+    def test_all_block_nonletters_rejected(self):
+        entry = Mapping("TEST", "fixture", "row 1", "independently-reviewed")
+        for cp in range(0x10B36, 0x10B40):
+            with self.subTest(cp=cp), self.assertRaises(ValueError):
+                self.run_engine(chr(cp), {chr(cp): entry})
+
+    def test_unmapped_supplementary_characters_preserved(self):
+        original = "\U0001f600\U00010b36\u2067\U00010b39\u2069"
+        result = self.run_engine(original, {})
+        self.assertEqual(result["output"], original)
+        self.assertEqual([t["index"] for t in result["tokens"]], list(range(5)))
+        self.assertEqual("".join(t["original"] for t in result["tokens"]), original)
+        self.assertFalse(result["complete"])
