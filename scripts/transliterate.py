@@ -1,5 +1,6 @@
 """Mechanical transliteration using externally reviewed mappings, never inferred names."""
 from dataclasses import dataclass
+import unicodedata
 
 @dataclass(frozen=True)
 class Mapping:
@@ -14,7 +15,7 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
     if not scheme.strip():
         raise ValueError("Explicit scheme required")
     for char, entry in mappings.items():
-        if len(char) != 1 or not 0x10B00 <= ord(char) <= 0x10B35:
+        if len(char) != 1 or not 0x10B00 <= ord(char) <= 0x10B35 or unicodedata.category(char) != "Lo":
             raise ValueError("Invalid mapping key")
         if (entry.review != "independently-reviewed" or
                 entry.source_id not in source_ids or not entry.locator.strip()
