@@ -59,3 +59,9 @@ class TransliterationTests(unittest.TestCase):
         ):
             with self.subTest(entry=entry), self.assertRaises(ValueError):
                 self.run_engine(char, {char: entry})
+
+    def test_non_letter_mapping_keys_rejected(self):
+        entry = Mapping("TEST", "fixture", "row 1", "independently-reviewed")
+        for char in (chr(0x10B36), chr(0x10B39), "A", "", "AB"):
+            with self.subTest(char=char), self.assertRaises(ValueError):
+                self.run_engine(char, {char: entry})
