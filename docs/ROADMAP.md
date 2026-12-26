@@ -12,3 +12,14 @@
 Each iteration must record actual changes, tests run and remaining blockers. No stable scientific release before independent review. Do not claim tests passed without evidence.
 
 Copyright: Amin AskariX | AminAskariX.ir
+
+## Phase 2 progress
+
+- Shared Avestan block classification is used by the inventory builder,
+  transliteration validator and [source-text inspector](TEXT_INSPECTION.md).
+- Source inspection covers logical order and exact Unicode, UTF-16 and UTF-8
+  positions, including mixed-direction text and supplementary code points.
+- Local regression suite: 47 tests; evidence registry and schemas validated.
+- Remaining: generate the inventory using independently verified Unicode
+  17.0.0 data and its digest, retain the applicable license, and verify
+  real browser RTL rendering. Linguistic data still require specialist review.

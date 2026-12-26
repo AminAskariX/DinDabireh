@@ -1,6 +1,11 @@
 """Mechanical transliteration using externally reviewed mappings, never inferred names."""
 from dataclasses import dataclass
 
+if __package__:
+    from .avestan import PAZAND_LETTER, is_avestan_letter
+else:
+    from avestan import PAZAND_LETTER, is_avestan_letter
+
 
 @dataclass(frozen=True)
 class Mapping:
@@ -19,7 +24,7 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
     if not scheme.strip():
         raise ValueError("Explicit scheme required")
     for char, entry in mappings.items():
-        if len(char) != 1 or not 0x10B00 <= ord(char) <= 0x10B35:
+        if not is_avestan_letter(char):
             raise ValueError("Invalid mapping key")
         if (entry.review != "independently-reviewed" or
                 entry.source_id not in source_ids or not entry.locator.strip()
@@ -28,7 +33,7 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
     tokens = []
     for index, char in enumerate(original):
         entry = mappings.get(char)
-        pazand_mismatch = ord(char) == 0x10B35 and language != "pazand"
+        pazand_mismatch = ord(char) == PAZAND_LETTER and language != "pazand"
         if pazand_mismatch:
             entry = None
         tokens.append({

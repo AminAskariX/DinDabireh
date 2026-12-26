@@ -10,7 +10,11 @@ import hashlib
 import json
 from pathlib import Path
 
-START, END = 0x10B00, 0x10B3F
+# Support both the existing direct CLI and package imports.
+if __package__:
+    from .avestan import START, END, classify_code_point
+else:
+    from avestan import START, END, classify_code_point
 
 def build_inventory(raw):
     assigned = {}
@@ -26,7 +30,10 @@ def build_inventory(raw):
         if cp in assigned:
             raise ValueError("Duplicate Avestan code point")
         assigned[cp] = fields
-    expected = set(range(START, 0x10B36)) | set(range(0x10B39, END + 1))
+    expected = {
+        cp for cp in range(START, END + 1)
+        if classify_code_point(cp) != "avestan-unassigned"
+    }
     if set(assigned) != expected:
         raise ValueError("Unexpected Avestan repertoire; check UCD version")
     entries = []
@@ -35,7 +42,8 @@ def build_inventory(raw):
         entry = {"codePoint": f"U+{cp:05X}", "assigned": fields is not None}
         if fields is not None:
             category = fields[2]
-            expected_category = "Lo" if cp <= 0x10B35 else "Po"
+            classification = classify_code_point(cp)
+            expected_category = "Po" if classification == "avestan-punctuation" else "Lo"
             if category != expected_category:
                 raise ValueError("Unexpected general category")
             expected_bidi = "R" if category == "Lo" else "ON"
@@ -43,7 +51,7 @@ def build_inventory(raw):
                 raise ValueError("Unexpected bidirectional class")
             entry.update(character=chr(cp), name=fields[1],
                          generalCategory=category, bidiClass=fields[4],
-                         pazandSpecific=(cp == 0x10B35))
+                         pazandSpecific=(classification == "pazand-specific-letter"))
         entries.append(entry)
     return {
         "targetUnicodeVersion": "17.0.0",

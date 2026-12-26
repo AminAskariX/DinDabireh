@@ -1,0 +1,70 @@
+"""Inspect exact UTF-8 source text without normalization or language inference.
+
+Run from the repository root: python -m scripts.inspect_text source.txt
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+from .avestan import CATEGORIES, classify_code_point
+
+
+def inspect_text(original: str) -> dict:
+    """Expose logical code-point and UTF-16 offsets for a future web editor.
+
+    Positions are zero-based. UTF-16 offsets are suitable for JavaScript
+    string selections; byte offsets refer to the unchanged UTF-8 input.
+    No visual bidi reordering or grapheme segmentation is performed.
+    """
+    counts = dict.fromkeys(CATEGORIES, 0)
+    tokens = []
+    utf16_offset = byte_offset = 0
+
+    for index, character in enumerate(original):
+        cp = ord(character)
+        category = classify_code_point(cp)
+        utf16_length = 1 if cp <= 0xFFFF else 2
+        byte_length = len(character.encode("utf-8"))
+        counts[category] += 1
+        tokens.append({
+            "index": index,
+            "character": character,
+            "codePoint": f"U+{cp:04X}",
+            "category": category,
+            "utf16Offset": utf16_offset,
+            "utf16Length": utf16_length,
+            "utf8ByteOffset": byte_offset,
+            "utf8ByteLength": byte_length,
+        })
+        utf16_offset += utf16_length
+        byte_offset += byte_length
+
+    return {
+        "targetUnicodeVersion": "17.0.0",
+        "original": original,
+        "indexUnit": "unicode-code-point",
+        "codePointLength": len(original),
+        "utf16Length": utf16_offset,
+        "utf8ByteLength": byte_offset,
+        "counts": counts,
+        "tokens": tokens,
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="UTF-8 source file (not modified)")
+    args = parser.parse_args(argv)
+    try:
+        # read_text() would silently normalize CRLF/CR. Preserve input bytes.
+        original = args.source.read_bytes().decode("utf-8", errors="strict")
+        result = inspect_text(original)
+    except (OSError, UnicodeError, ValueError) as exc:
+        parser.error(str(exc))
+    # Escaping is serialization only; decoding the JSON restores exact text.
+    print(json.dumps(result, ensure_ascii=True, indent=2))
+
+
+if __name__ == "__main__":
+    main()
