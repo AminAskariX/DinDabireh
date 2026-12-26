@@ -1,6 +1,6 @@
 """Mechanical transliteration using externally reviewed mappings, never inferred names."""
 from dataclasses import dataclass
-import unicodedata
+
 
 @dataclass(frozen=True)
 class Mapping:
@@ -9,13 +9,17 @@ class Mapping:
     locator: str
     review: str
 
+# Unicode 17.0, Avestan block: 54 contiguous letters U+10B00–U+10B35.
+# https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-10/ (10.7.1)
+# https://www.unicode.org/charts/PDF/U10B00.pdf
+# Technical classification only; no linguistic mapping is inferred.
 def transliterate(original, mappings, *, language, scheme, source_ids):
     if language not in {"old-avestan", "younger-avestan", "pazand"}:
         raise ValueError("Explicit language required")
     if not scheme.strip():
         raise ValueError("Explicit scheme required")
     for char, entry in mappings.items():
-        if len(char) != 1 or not 0x10B00 <= ord(char) <= 0x10B35 or unicodedata.category(char) != "Lo":
+        if len(char) != 1 or not 0x10B00 <= ord(char) <= 0x10B35:
             raise ValueError("Invalid mapping key")
         if (entry.review != "independently-reviewed" or
                 entry.source_id not in source_ids or not entry.locator.strip()
