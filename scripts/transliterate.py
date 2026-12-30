@@ -30,19 +30,27 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
                 entry.source_id not in source_ids or not entry.locator.strip()
                 or not entry.target.strip()):
             raise ValueError("Mapping lacks reviewed evidence")
+    # Browser selections use UTF-16 offsets; retain logical code-point indices.
+    source_utf16 = output_utf16 = 0
     tokens = []
     for index, char in enumerate(original):
         entry = mappings.get(char)
         pazand_mismatch = ord(char) == PAZAND_LETTER and language != "pazand"
         if pazand_mismatch:
             entry = None
+        output = entry.target if entry else char
+        source_end = source_utf16 + len(char.encode("utf-16-le")) // 2
+        output_end = output_utf16 + len(output.encode("utf-16-le")) // 2
         tokens.append({
             "index": index, "original": char,
-            "output": entry.target if entry else char,
+            "output": output,
+            "sourceUtf16Start": source_utf16, "sourceUtf16End": source_end,
+            "outputUtf16Start": output_utf16, "outputUtf16End": output_end,
             "status": "language-mismatch" if pazand_mismatch else ("mapped" if entry else "preserved"),
             "sourceId": entry.source_id if entry else None,
             "locator": entry.locator if entry else None,
         })
+        source_utf16, output_utf16 = source_end, output_end
     return {"original": original, "language": language, "scheme": scheme,
             "direction": "rtl", "indexUnit": "unicode-code-point", "tokens": tokens,
             "complete": all(t["status"] == "mapped" or

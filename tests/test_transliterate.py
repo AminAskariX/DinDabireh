@@ -84,3 +84,13 @@ class TransliterationTests(unittest.TestCase):
         self.assertEqual([t["index"] for t in result["tokens"]], list(range(5)))
         self.assertEqual("".join(t["original"] for t in result["tokens"]), original)
         self.assertFalse(result["complete"])
+
+    def test_utf16_spans_for_expanding_mapping(self):
+        char = chr(0x10B00)
+        result = self.run_engine("A" + char + "😀", {
+            char: Mapping("XYZ", "fixture", "row 1", "independently-reviewed")
+        })
+        tokens = result["tokens"]
+        self.assertEqual([(t["sourceUtf16Start"], t["sourceUtf16End"]) for t in tokens], [(0, 1), (1, 3), (3, 5)])
+        self.assertEqual([(t["outputUtf16Start"], t["outputUtf16End"]) for t in tokens], [(0, 1), (1, 4), (4, 6)])
+        self.assertEqual(result["output"], "AXYZ😀")
