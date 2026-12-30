@@ -1,0 +1,38 @@
+"""Browser bidi regression using synthetic code points, not linguistic text.
+Run explicitly with Python Playwright and installed Chromium.
+"""
+import os
+import unittest
+from playwright.sync_api import sync_playwright
+
+
+class BrowserRTLTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pw = sync_playwright().start()
+        cls.addClassCleanup(cls.pw.stop)
+        cls.browser = cls.pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None)
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        self.page = self.browser.new_page()
+        self.addCleanup(self.page.close)
+        self.page.set_content('<meta charset="utf-8"><div id="source" dir="rtl" style="font-size:32px;white-space:pre"></div><textarea id="editor" dir="rtl"></textarea>')
+
+    def test_visual_order(self):
+        self.page.eval_on_selector('#source', '(e) => e.textContent = "\\u{10B00}\\u{10B01}\\u{10B35}"')
+        positions = self.page.eval_on_selector('#source', '''e => Array.from({length:3}, (_,i) => {const r=document.createRange(); r.setStart(e.firstChild,i*2); r.setEnd(e.firstChild,i*2+2); return r.getBoundingClientRect().x;})''')
+        self.assertGreater(positions[0], positions[1])
+        self.assertGreater(positions[1], positions[2])
+
+    def test_mixed_text_preserved(self):
+        source = '\U00010b00\U00010b39 ABC 123 فارسی \U00010b35\u2066X\u2069'
+        self.page.eval_on_selector('#source', '(e,s) => e.textContent=s', source)
+        self.page.locator('#editor').fill(source)
+        self.assertEqual(self.page.locator('#source').text_content(), source)
+        self.assertEqual(self.page.locator('#editor').input_value(), source)
+        self.assertEqual(self.page.eval_on_selector('#editor', 'e => e.value.length'), len(source.encode('utf-16-le')) // 2)
+
+
+if __name__ == '__main__':
+    unittest.main()
