@@ -1,0 +1,569 @@
+{
+  "targetUnicodeVersion": "17.0.0",
+  "inputSha256": "2e1efc1dcb59c575eedf5ccae60f95229f706ee6d031835247d843c11d96470c",
+  "sourceId": "unicode-17-ucd",
+  "review": "source-checked",
+  "entries": [
+    {
+      "codePoint": "U+10B00",
+      "assigned": true,
+      "character": "𐬀",
+      "name": "AVESTAN LETTER A",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B01",
+      "assigned": true,
+      "character": "𐬁",
+      "name": "AVESTAN LETTER AA",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B02",
+      "assigned": true,
+      "character": "𐬂",
+      "name": "AVESTAN LETTER AO",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B03",
+      "assigned": true,
+      "character": "𐬃",
+      "name": "AVESTAN LETTER AAO",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B04",
+      "assigned": true,
+      "character": "𐬄",
+      "name": "AVESTAN LETTER AN",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B05",
+      "assigned": true,
+      "character": "𐬅",
+      "name": "AVESTAN LETTER AAN",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B06",
+      "assigned": true,
+      "character": "𐬆",
+      "name": "AVESTAN LETTER AE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B07",
+      "assigned": true,
+      "character": "𐬇",
+      "name": "AVESTAN LETTER AEE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B08",
+      "assigned": true,
+      "character": "𐬈",
+      "name": "AVESTAN LETTER E",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B09",
+      "assigned": true,
+      "character": "𐬉",
+      "name": "AVESTAN LETTER EE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B0A",
+      "assigned": true,
+      "character": "𐬊",
+      "name": "AVESTAN LETTER O",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B0B",
+      "assigned": true,
+      "character": "𐬋",
+      "name": "AVESTAN LETTER OO",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B0C",
+      "assigned": true,
+      "character": "𐬌",
+      "name": "AVESTAN LETTER I",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B0D",
+      "assigned": true,
+      "character": "𐬍",
+      "name": "AVESTAN LETTER II",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B0E",
+      "assigned": true,
+      "character": "𐬎",
+      "name": "AVESTAN LETTER U",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B0F",
+      "assigned": true,
+      "character": "𐬏",
+      "name": "AVESTAN LETTER UU",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B10",
+      "assigned": true,
+      "character": "𐬐",
+      "name": "AVESTAN LETTER KE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B11",
+      "assigned": true,
+      "character": "𐬑",
+      "name": "AVESTAN LETTER XE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B12",
+      "assigned": true,
+      "character": "𐬒",
+      "name": "AVESTAN LETTER XYE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B13",
+      "assigned": true,
+      "character": "𐬓",
+      "name": "AVESTAN LETTER XVE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B14",
+      "assigned": true,
+      "character": "𐬔",
+      "name": "AVESTAN LETTER GE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B15",
+      "assigned": true,
+      "character": "𐬕",
+      "name": "AVESTAN LETTER GGE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B16",
+      "assigned": true,
+      "character": "𐬖",
+      "name": "AVESTAN LETTER GHE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B17",
+      "assigned": true,
+      "character": "𐬗",
+      "name": "AVESTAN LETTER CE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B18",
+      "assigned": true,
+      "character": "𐬘",
+      "name": "AVESTAN LETTER JE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B19",
+      "assigned": true,
+      "character": "𐬙",
+      "name": "AVESTAN LETTER TE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B1A",
+      "assigned": true,
+      "character": "𐬚",
+      "name": "AVESTAN LETTER THE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B1B",
+      "assigned": true,
+      "character": "𐬛",
+      "name": "AVESTAN LETTER DE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B1C",
+      "assigned": true,
+      "character": "𐬜",
+      "name": "AVESTAN LETTER DHE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B1D",
+      "assigned": true,
+      "character": "𐬝",
+      "name": "AVESTAN LETTER TTE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B1E",
+      "assigned": true,
+      "character": "𐬞",
+      "name": "AVESTAN LETTER PE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B1F",
+      "assigned": true,
+      "character": "𐬟",
+      "name": "AVESTAN LETTER FE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B20",
+      "assigned": true,
+      "character": "𐬠",
+      "name": "AVESTAN LETTER BE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B21",
+      "assigned": true,
+      "character": "𐬡",
+      "name": "AVESTAN LETTER BHE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B22",
+      "assigned": true,
+      "character": "𐬢",
+      "name": "AVESTAN LETTER NGE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B23",
+      "assigned": true,
+      "character": "𐬣",
+      "name": "AVESTAN LETTER NGYE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B24",
+      "assigned": true,
+      "character": "𐬤",
+      "name": "AVESTAN LETTER NGVE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B25",
+      "assigned": true,
+      "character": "𐬥",
+      "name": "AVESTAN LETTER NE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B26",
+      "assigned": true,
+      "character": "𐬦",
+      "name": "AVESTAN LETTER NYE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B27",
+      "assigned": true,
+      "character": "𐬧",
+      "name": "AVESTAN LETTER NNE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B28",
+      "assigned": true,
+      "character": "𐬨",
+      "name": "AVESTAN LETTER ME",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B29",
+      "assigned": true,
+      "character": "𐬩",
+      "name": "AVESTAN LETTER HME",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B2A",
+      "assigned": true,
+      "character": "𐬪",
+      "name": "AVESTAN LETTER YYE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B2B",
+      "assigned": true,
+      "character": "𐬫",
+      "name": "AVESTAN LETTER YE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B2C",
+      "assigned": true,
+      "character": "𐬬",
+      "name": "AVESTAN LETTER VE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B2D",
+      "assigned": true,
+      "character": "𐬭",
+      "name": "AVESTAN LETTER RE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B2E",
+      "assigned": true,
+      "character": "𐬮",
+      "name": "AVESTAN LETTER LE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B2F",
+      "assigned": true,
+      "character": "𐬯",
+      "name": "AVESTAN LETTER SE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B30",
+      "assigned": true,
+      "character": "𐬰",
+      "name": "AVESTAN LETTER ZE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B31",
+      "assigned": true,
+      "character": "𐬱",
+      "name": "AVESTAN LETTER SHE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B32",
+      "assigned": true,
+      "character": "𐬲",
+      "name": "AVESTAN LETTER ZHE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B33",
+      "assigned": true,
+      "character": "𐬳",
+      "name": "AVESTAN LETTER SHYE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B34",
+      "assigned": true,
+      "character": "𐬴",
+      "name": "AVESTAN LETTER SSHE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B35",
+      "assigned": true,
+      "character": "𐬵",
+      "name": "AVESTAN LETTER HE",
+      "generalCategory": "Lo",
+      "bidiClass": "R",
+      "pazandSpecific": true
+    },
+    {
+      "codePoint": "U+10B36",
+      "assigned": false
+    },
+    {
+      "codePoint": "U+10B37",
+      "assigned": false
+    },
+    {
+      "codePoint": "U+10B38",
+      "assigned": false
+    },
+    {
+      "codePoint": "U+10B39",
+      "assigned": true,
+      "character": "𐬹",
+      "name": "AVESTAN ABBREVIATION MARK",
+      "generalCategory": "Po",
+      "bidiClass": "ON",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B3A",
+      "assigned": true,
+      "character": "𐬺",
+      "name": "TINY TWO DOTS OVER ONE DOT PUNCTUATION",
+      "generalCategory": "Po",
+      "bidiClass": "ON",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B3B",
+      "assigned": true,
+      "character": "𐬻",
+      "name": "SMALL TWO DOTS OVER ONE DOT PUNCTUATION",
+      "generalCategory": "Po",
+      "bidiClass": "ON",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B3C",
+      "assigned": true,
+      "character": "𐬼",
+      "name": "LARGE TWO DOTS OVER ONE DOT PUNCTUATION",
+      "generalCategory": "Po",
+      "bidiClass": "ON",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B3D",
+      "assigned": true,
+      "character": "𐬽",
+      "name": "LARGE ONE DOT OVER TWO DOTS PUNCTUATION",
+      "generalCategory": "Po",
+      "bidiClass": "ON",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B3E",
+      "assigned": true,
+      "character": "𐬾",
+      "name": "LARGE TWO RINGS OVER ONE RING PUNCTUATION",
+      "generalCategory": "Po",
+      "bidiClass": "ON",
+      "pazandSpecific": false
+    },
+    {
+      "codePoint": "U+10B3F",
+      "assigned": true,
+      "character": "𐬿",
+      "name": "LARGE ONE RING OVER TWO RINGS PUNCTUATION",
+      "generalCategory": "Po",
+      "bidiClass": "ON",
+      "pazandSpecific": false
+    }
+  ]
+}

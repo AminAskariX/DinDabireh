@@ -46,6 +46,7 @@ class EvidenceTests(unittest.TestCase):
 
     def test_pending_source(self):
         self.record["evidence"][0]["sourceId"] = "unicode-17-ucd"
+        self.sources["unicode-17-ucd"]["review"] = "pending"
         with self.assertRaises(ValueError):
             self.check(True)
 

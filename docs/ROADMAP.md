@@ -19,7 +19,9 @@ Copyright: Amin AskariX | AminAskariX.ir
   transliteration validator and [source-text inspector](TEXT_INSPECTION.md).
 - Source inspection covers logical order and exact Unicode, UTF-16 and UTF-8
   positions, including mixed-direction text and supplementary code points.
-- Local regression suite: 47 tests; evidence registry and schemas validated.
-- Remaining: generate the inventory using independently verified Unicode
-  17.0.0 data and its digest, retain the applicable license, and verify
-  real browser RTL rendering. Linguistic data still require specialist review.
+- Unicode 17.0.0 inventory generated from the official UCD file, cross-checked
+  against the Unicode organization repository; the full-file digest, source
+  excerpt, license, reproduction instructions and regression tests are retained.
+  See [Unicode inventory](../data/unicode/README.md).
+- Remaining: verify real browser RTL rendering. Linguistic data still require
+  specialist review; the encoding inventory is not a transliteration table.
