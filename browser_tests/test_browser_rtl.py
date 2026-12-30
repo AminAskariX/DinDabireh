@@ -55,5 +55,17 @@ class BrowserRTLTests(unittest.TestCase):
         self.assertGreater(positions[1], positions[4])
 
 
+    def test_ltr_host_rtl_island(self):
+        self.page.set_content('<meta charset="utf-8"><div dir="ltr" style="font-size:32px"><span id="before">ABC</span><bdi id="island" dir="rtl"></bdi><span id="after">XYZ</span></div>')
+        source = '\U00010b00\U00010b01\U00010b35'
+        self.page.eval_on_selector('#island', '(e,s)=>e.textContent=s', source)
+        positions = self.page.eval_on_selector('#island', '''e => Array.from({length:3}, (_,i) => {const r=document.createRange(); r.setStart(e.firstChild,i*2); r.setEnd(e.firstChild,i*2+2); return r.getBoundingClientRect().x;})''')
+        self.assertGreater(positions[0], positions[1])
+        self.assertGreater(positions[1], positions[2])
+        self.assertLess(self.page.locator('#before').bounding_box()['x'], min(positions))
+        self.assertGreater(self.page.locator('#after').bounding_box()['x'], max(positions))
+        self.assertEqual(self.page.locator('#island').text_content(), source)
+
+
 if __name__ == '__main__':
     unittest.main()
