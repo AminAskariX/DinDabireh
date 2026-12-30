@@ -44,5 +44,16 @@ class BrowserRTLTests(unittest.TestCase):
         self.assertEqual(editor.input_value(), 'AX\U00010b35 فارسی')
         self.assertEqual(editor.evaluate('e => e.selectionStart'), 2)
 
+
+    def test_isolated_latin_run(self):
+        source = '\U00010b00\u2066ABC\u2069\U00010b35'
+        self.page.eval_on_selector('#source', '(e,s) => e.textContent=s', source)
+        positions = self.page.eval_on_selector('#source', '''e => [[0,2],[3,4],[4,5],[5,6],[7,9]].map(([a,b]) => {const r=document.createRange(); r.setStart(e.firstChild,a); r.setEnd(e.firstChild,b); return r.getBoundingClientRect().x;})''')
+        self.assertGreater(positions[0], positions[3])
+        self.assertLess(positions[1], positions[2])
+        self.assertLess(positions[2], positions[3])
+        self.assertGreater(positions[1], positions[4])
+
+
 if __name__ == '__main__':
     unittest.main()
