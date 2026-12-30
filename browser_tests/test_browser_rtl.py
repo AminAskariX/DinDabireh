@@ -34,5 +34,15 @@ class BrowserRTLTests(unittest.TestCase):
         self.assertEqual(self.page.eval_on_selector('#editor', 'e => e.value.length'), len(source.encode('utf-16-le')) // 2)
 
 
+    def test_editor_selection_preserves_supplementary_character(self):
+        source = 'A\U00010b00\U00010b35 فارسی'
+        editor = self.page.locator('#editor')
+        editor.fill(source)
+        editor.evaluate('e => e.setSelectionRange(1, 3)')
+        self.assertEqual(editor.evaluate('e => e.value.slice(e.selectionStart, e.selectionEnd)'), chr(0x10B00))
+        editor.evaluate('e => e.setRangeText("X", 1, 3, "end")')
+        self.assertEqual(editor.input_value(), 'AX\U00010b35 فارسی')
+        self.assertEqual(editor.evaluate('e => e.selectionStart'), 2)
+
 if __name__ == '__main__':
     unittest.main()
