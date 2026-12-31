@@ -169,3 +169,18 @@ class TransliterationTests(unittest.TestCase):
         for registry in ([[]], [{}], [{"id": "fixture"}]):
             with self.subTest(registry=registry), self.assertRaisesRegex(ValueError, "invalid identifier"):
                 transliterate("", {}, language="pazand", scheme="synthetic-test", source_ids=registry)
+
+    def test_utf8_spans_preserve_exact_bytes(self):
+        char = chr(0x10B00)
+        original = "A" + char + "é😀"
+        result = self.run_engine(original, {char: Mapping("éX", "fixture", "row 1", "independently-reviewed")})
+        self.assertEqual(result["output"], "AéXé😀")
+        for prefix, value, field in (("source", original, "original"), ("output", result["output"], "output")):
+            encoded = value.encode("utf-8")
+            end = 0
+            for token in result["tokens"]:
+                start = token[prefix + "Utf8Start"]
+                self.assertEqual(start, end)
+                end = token[prefix + "Utf8End"]
+                self.assertEqual(encoded[start:end].decode("utf-8"), token[field])
+            self.assertEqual(end, len(encoded))

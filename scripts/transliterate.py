@@ -44,6 +44,7 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
             raise ValueError("Mapping lacks reviewed evidence")
     # Browser selections use UTF-16 offsets; retain logical code-point indices.
     source_utf16 = output_utf16 = 0
+    source_utf8 = output_utf8 = 0
     tokens = []
     for index, char in enumerate(original):
         entry = mappings.get(char)
@@ -53,17 +54,22 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
         output = entry.target if entry else char
         source_end = source_utf16 + len(char.encode("utf-16-le")) // 2
         output_end = output_utf16 + len(output.encode("utf-16-le")) // 2
+        source_byte_end = source_utf8 + len(char.encode("utf-8"))
+        output_byte_end = output_utf8 + len(output.encode("utf-8"))
         tokens.append({
             "index": index, "original": char,
             "output": output,
             "sourceUtf16Start": source_utf16, "sourceUtf16End": source_end,
             "outputUtf16Start": output_utf16, "outputUtf16End": output_end,
+            "sourceUtf8Start": source_utf8, "sourceUtf8End": source_byte_end,
+            "outputUtf8Start": output_utf8, "outputUtf8End": output_byte_end,
             "status": "language-mismatch" if pazand_mismatch else ("mapped" if entry else "preserved"),
             "sourceId": entry.source_id if entry else None,
             "review": entry.review if entry else None,
             "locator": entry.locator if entry else None,
         })
         source_utf16, output_utf16 = source_end, output_end
+        source_utf8, output_utf8 = source_byte_end, output_byte_end
     return {"original": original, "language": language, "scheme": scheme,
             "direction": "rtl", "outputDirection": "auto",
             "indexUnit": "unicode-code-point", "tokens": tokens,
