@@ -101,3 +101,11 @@ class TransliterationTests(unittest.TestCase):
                 self.run_engine(char, {})
             with self.subTest(target=repr(char)), self.assertRaisesRegex(ValueError, "Mapping contains an invalid Unicode scalar"):
                 self.run_engine("", {chr(0x10B00): Mapping(char, "fixture", "row 1", "independently-reviewed")})
+
+    def test_token_review_provenance(self):
+        char = chr(0x10B00)
+        result = self.run_engine(char + "A", {
+            char: Mapping("TEST", "fixture", "row 1", "independently-reviewed")
+        })
+        self.assertEqual(result["tokens"][0]["review"], "independently-reviewed")
+        self.assertIsNone(result["tokens"][1]["review"])

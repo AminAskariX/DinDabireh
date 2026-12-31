@@ -53,6 +53,7 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
             "outputUtf16Start": output_utf16, "outputUtf16End": output_end,
             "status": "language-mismatch" if pazand_mismatch else ("mapped" if entry else "preserved"),
             "sourceId": entry.source_id if entry else None,
+            "review": entry.review if entry else None,
             "locator": entry.locator if entry else None,
         })
         source_utf16, output_utf16 = source_end, output_end
