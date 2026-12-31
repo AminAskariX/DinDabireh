@@ -151,3 +151,11 @@ class TransliterationTests(unittest.TestCase):
                                source_ids=iter(["fixture"]))
         self.assertEqual(result["output"], "TESTTEST")
         self.assertTrue(result["complete"])
+
+    def test_scalar_source_registry_rejected(self):
+        char = chr(0x10B00)
+        entry = Mapping("TEST", "f", "row 1", "independently-reviewed")
+        for registry in ("fixture", b"fixture"):
+            with self.subTest(registry=registry), self.assertRaisesRegex(ValueError, "Source registry"):
+                transliterate(char, {char: entry}, language="pazand",
+                              scheme="synthetic-test", source_ids=registry)

@@ -27,6 +27,8 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
     if not scheme.strip():
         raise ValueError("Explicit scheme required")
     mappings = dict(mappings)
+    if isinstance(source_ids, (str, bytes)):
+        raise ValueError("Source registry must be a collection of identifiers")
     source_ids = frozenset(source_ids)
     for char, entry in mappings.items():
         if not is_avestan_letter(char):
