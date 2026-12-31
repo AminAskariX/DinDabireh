@@ -164,3 +164,8 @@ class TransliterationTests(unittest.TestCase):
         for registry in ([""], [" "], [None], [42]):
             with self.subTest(registry=registry), self.assertRaisesRegex(ValueError, "invalid identifier"):
                 transliterate("", {}, language="pazand", scheme="synthetic-test", source_ids=registry)
+
+    def test_unhashable_source_identifiers_rejected(self):
+        for registry in ([[]], [{}], [{"id": "fixture"}]):
+            with self.subTest(registry=registry), self.assertRaisesRegex(ValueError, "invalid identifier"):
+                transliterate("", {}, language="pazand", scheme="synthetic-test", source_ids=registry)

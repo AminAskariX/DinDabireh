@@ -29,9 +29,10 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
     mappings = dict(mappings)
     if isinstance(source_ids, (str, bytes)):
         raise ValueError("Source registry must be a collection of identifiers")
-    source_ids = frozenset(source_ids)
+    source_ids = tuple(source_ids)
     if any(not isinstance(identifier, str) or not identifier.strip() for identifier in source_ids):
         raise ValueError("Source registry contains an invalid identifier")
+    source_ids = frozenset(source_ids)
     for char, entry in mappings.items():
         if not is_avestan_letter(char):
             raise ValueError("Invalid mapping key")
