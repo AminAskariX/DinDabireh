@@ -142,3 +142,12 @@ class TransliterationTests(unittest.TestCase):
         result = self.run_engine(char * 2, mappings)
         self.assertEqual(result["output"], "TESTTEST")
         self.assertEqual(mappings.reads, 1)
+
+    def test_source_registry_iterable_is_snapshotted(self):
+        first, second = chr(0x10B00), chr(0x10B01)
+        entry = Mapping("TEST", "fixture", "row 1", "independently-reviewed")
+        result = transliterate(first + second, {first: entry, second: entry},
+                               language="pazand", scheme="synthetic-test",
+                               source_ids=iter(["fixture"]))
+        self.assertEqual(result["output"], "TESTTEST")
+        self.assertTrue(result["complete"])
