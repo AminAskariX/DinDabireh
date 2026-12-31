@@ -24,7 +24,7 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
         raise ValueError("Source contains an invalid Unicode scalar")
     if language not in {"old-avestan", "younger-avestan", "pazand"}:
         raise ValueError("Explicit language required")
-    if not scheme.strip():
+    if not isinstance(scheme, str) or not scheme.strip():
         raise ValueError("Explicit scheme required")
     mappings = dict(mappings)
     if isinstance(source_ids, (str, bytes)):
@@ -36,6 +36,8 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
     for char, entry in mappings.items():
         if not is_avestan_letter(char):
             raise ValueError("Invalid mapping key")
+        if not isinstance(entry, Mapping) or any(not isinstance(value, str) for value in (entry.target, entry.source_id, entry.locator, entry.review)):
+            raise ValueError("Invalid mapping evidence fields")
         if any(0xD800 <= ord(c) <= 0xDFFF for c in entry.target):
             raise ValueError("Mapping contains an invalid Unicode scalar")
         if (entry.review != "independently-reviewed" or

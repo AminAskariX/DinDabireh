@@ -184,3 +184,14 @@ class TransliterationTests(unittest.TestCase):
                 end = token[prefix + "Utf8End"]
                 self.assertEqual(encoded[start:end].decode("utf-8"), token[field])
             self.assertEqual(end, len(encoded))
+
+    def test_malformed_mapping_fields_rejected(self):
+        char = chr(0x10B00)
+        for entry in (None, Mapping(None, "fixture", "row 1", "independently-reviewed"), Mapping("TEST", [], "row 1", "independently-reviewed"), Mapping("TEST", "fixture", None, "independently-reviewed")):
+            with self.subTest(entry=entry), self.assertRaisesRegex(ValueError, "Invalid mapping evidence fields"):
+                self.run_engine(char, {char: entry})
+
+    def test_non_string_scheme_rejected(self):
+        for scheme in (None, 42, []):
+            with self.subTest(scheme=scheme), self.assertRaisesRegex(ValueError, "Explicit scheme required"):
+                transliterate("", {}, language="pazand", scheme=scheme, source_ids=set())
