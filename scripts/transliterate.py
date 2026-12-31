@@ -26,6 +26,7 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
         raise ValueError("Explicit language required")
     if not scheme.strip():
         raise ValueError("Explicit scheme required")
+    mappings = dict(mappings)
     for char, entry in mappings.items():
         if not is_avestan_letter(char):
             raise ValueError("Invalid mapping key")

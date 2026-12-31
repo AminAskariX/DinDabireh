@@ -118,3 +118,27 @@ class TransliterationTests(unittest.TestCase):
         self.assertEqual(result["direction"], "rtl")
         self.assertEqual(result["outputDirection"], "auto")
         self.assertEqual(result["output"], "TEST")
+
+    def test_mapping_snapshot_uses_validated_entries(self):
+        from collections.abc import Mapping as MappingABC
+        char = chr(0x10B00)
+        reviewed = Mapping("TEST", "fixture", "row 1", "independently-reviewed")
+        pending = Mapping("UNREVIEWED", "fixture", "row 1", "pending")
+
+        class ChangingMapping(MappingABC):
+            def __init__(self):
+                self.reads = 0
+            def __iter__(self):
+                return iter((char,))
+            def __len__(self):
+                return 1
+            def __getitem__(self, key):
+                if key != char:
+                    raise KeyError(key)
+                self.reads += 1
+                return reviewed if self.reads == 1 else pending
+
+        mappings = ChangingMapping()
+        result = self.run_engine(char * 2, mappings)
+        self.assertEqual(result["output"], "TESTTEST")
+        self.assertEqual(mappings.reads, 1)
