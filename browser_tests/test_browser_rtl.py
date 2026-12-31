@@ -67,5 +67,13 @@ class BrowserRTLTests(unittest.TestCase):
         self.assertEqual(self.page.locator('#island').text_content(), source)
 
 
+    def test_literal_markup_preserved_in_rtl_source(self):
+        source = '\U00010b00 <b>ABC</b> \U00010b35'
+        self.page.eval_on_selector('#source', '(e,s) => e.textContent=s', source)
+        self.assertEqual(self.page.locator('#source').text_content(), source)
+        self.assertEqual(self.page.locator('#source b').count(), 0)
+        self.assertEqual(self.page.locator('#source').evaluate('e=>getComputedStyle(e).direction'), 'rtl')
+
+
 if __name__ == '__main__':
     unittest.main()
