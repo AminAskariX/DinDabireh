@@ -58,7 +58,8 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
         })
         source_utf16, output_utf16 = source_end, output_end
     return {"original": original, "language": language, "scheme": scheme,
-            "direction": "rtl", "indexUnit": "unicode-code-point", "tokens": tokens,
+            "direction": "rtl", "outputDirection": "auto",
+            "indexUnit": "unicode-code-point", "tokens": tokens,
             "complete": all(t["status"] == "mapped" or
                             t["original"].isspace() for t in tokens),
             "output": "".join(t["output"] for t in tokens)}

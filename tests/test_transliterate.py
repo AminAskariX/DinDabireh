@@ -109,3 +109,12 @@ class TransliterationTests(unittest.TestCase):
         })
         self.assertEqual(result["tokens"][0]["review"], "independently-reviewed")
         self.assertIsNone(result["tokens"][1]["review"])
+
+    def test_output_direction_is_independent_of_source(self):
+        char = chr(0x10B00)
+        result = self.run_engine(char, {
+            char: Mapping("TEST", "fixture", "row 1", "independently-reviewed")
+        })
+        self.assertEqual(result["direction"], "rtl")
+        self.assertEqual(result["outputDirection"], "auto")
+        self.assertEqual(result["output"], "TEST")
