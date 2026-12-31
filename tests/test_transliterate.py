@@ -159,3 +159,8 @@ class TransliterationTests(unittest.TestCase):
             with self.subTest(registry=registry), self.assertRaisesRegex(ValueError, "Source registry"):
                 transliterate(char, {char: entry}, language="pazand",
                               scheme="synthetic-test", source_ids=registry)
+
+    def test_invalid_source_identifiers_rejected(self):
+        for registry in ([""], [" "], [None], [42]):
+            with self.subTest(registry=registry), self.assertRaisesRegex(ValueError, "invalid identifier"):
+                transliterate("", {}, language="pazand", scheme="synthetic-test", source_ids=registry)
