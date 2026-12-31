@@ -19,6 +19,9 @@ class Mapping:
 # https://www.unicode.org/charts/PDF/U10B00.pdf
 # Technical classification only; no linguistic mapping is inferred.
 def transliterate(original, mappings, *, language, scheme, source_ids):
+    # Reject isolated surrogate code points before computing browser offsets.
+    if any(0xD800 <= ord(char) <= 0xDFFF for char in original):
+        raise ValueError("Source contains an invalid Unicode scalar")
     if language not in {"old-avestan", "younger-avestan", "pazand"}:
         raise ValueError("Explicit language required")
     if not scheme.strip():
@@ -26,6 +29,8 @@ def transliterate(original, mappings, *, language, scheme, source_ids):
     for char, entry in mappings.items():
         if not is_avestan_letter(char):
             raise ValueError("Invalid mapping key")
+        if any(0xD800 <= ord(c) <= 0xDFFF for c in entry.target):
+            raise ValueError("Mapping contains an invalid Unicode scalar")
         if (entry.review != "independently-reviewed" or
                 entry.source_id not in source_ids or not entry.locator.strip()
                 or not entry.target.strip()):

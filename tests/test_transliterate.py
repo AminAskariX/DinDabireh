@@ -94,3 +94,10 @@ class TransliterationTests(unittest.TestCase):
         self.assertEqual([(t["sourceUtf16Start"], t["sourceUtf16End"]) for t in tokens], [(0, 1), (1, 3), (3, 5)])
         self.assertEqual([(t["outputUtf16Start"], t["outputUtf16End"]) for t in tokens], [(0, 1), (1, 4), (4, 6)])
         self.assertEqual(result["output"], "AXYZ😀")
+
+    def test_invalid_unicode_scalars_rejected(self):
+        for char in ("\ud800", "\udfff"):
+            with self.subTest(char=repr(char)), self.assertRaisesRegex(ValueError, "Source contains an invalid Unicode scalar"):
+                self.run_engine(char, {})
+            with self.subTest(target=repr(char)), self.assertRaisesRegex(ValueError, "Mapping contains an invalid Unicode scalar"):
+                self.run_engine("", {chr(0x10B00): Mapping(char, "fixture", "row 1", "independently-reviewed")})
