@@ -80,6 +80,32 @@ def replace_source_utf16(original: str, start: int, end: int, replacement: str) 
     return (raw[:start * 2] + replacement.encode("utf-16-le") + raw[end * 2:]).decode("utf-16-le")
 
 
+def textarea_source_offset(original: str, offset: int) -> int:
+    """Map a browser textarea UTF-16 boundary to the unchanged source.
+
+    HTML textarea values collapse CRLF and lone CR to LF. Reject offsets
+    inside supplementary characters rather than splitting them.
+    """
+    if type(offset) is not int or offset < 0:
+        raise ValueError("Invalid textarea offset")
+    original.encode("utf-16-le", errors="strict")
+    visual = source = index = 0
+    while index < len(original):
+        if visual == offset:
+            return source
+        character = original[index]
+        width = 2 if ord(character) > 0xFFFF else 1
+        consumed = 2 if original[index:index + 2] == "\r\n" else 1
+        visual += width
+        source += width if consumed == 1 else 2
+        index += consumed
+        if visual > offset:
+            raise ValueError("Selection splits a Unicode scalar")
+    if visual == offset:
+        return source
+    raise ValueError("Selection exceeds textarea length")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="UTF-8 source file (not modified)")
