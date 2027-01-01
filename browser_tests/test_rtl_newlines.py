@@ -91,3 +91,19 @@ class RTLNewlineTests(unittest.TestCase):
                 self.assertEqual(span.evaluate('e=>getComputedStyle(e).unicodeBidi'), 'isolate')
             finally:
                 browser.close()
+
+
+    def test_source_is_rendered_as_text_not_markup(self):
+        source = '\U00010b00<script>window.sourceExecuted=true</script>\U00010b01'
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None)
+            try:
+                page = browser.new_page()
+                page.set_content('<pre dir="rtl"></pre>')
+                pre = page.locator('pre')
+                pre.evaluate('(e,s)=>e.textContent=s', source)
+                self.assertEqual(pre.text_content(), source)
+                self.assertEqual(pre.locator('script').count(), 0)
+                self.assertFalse(page.evaluate('Boolean(window.sourceExecuted)'))
+            finally:
+                browser.close()
