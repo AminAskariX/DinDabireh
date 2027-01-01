@@ -69,6 +69,19 @@ class SourceInspectionTests(unittest.TestCase):
             with self.subTest(start=start, end=end), self.assertRaises(ValueError):
                 slice_source_utf16(original, start, end)
 
+    def test_utf16_all_scalar_boundary_pairs(self):
+        original = "\ufeffA\U00010b00\u2067ف\u2069\r\n\U0001f600e\u0301"
+        boundaries = [0]
+        for character in original:
+            boundaries.append(boundaries[-1] + len(character.encode("utf-16-le")) // 2)
+        for i, start in enumerate(boundaries):
+            for j in range(i, len(boundaries)):
+                with self.subTest(start=start, end=boundaries[j]):
+                    self.assertEqual(slice_source_utf16(original, start, boundaries[j]), original[i:j])
+        for offset in set(range(boundaries[-1] + 1)) - set(boundaries):
+            with self.subTest(offset=offset), self.assertRaises(ValueError):
+                slice_source_utf16(original, offset, offset)
+
     def test_empty_and_outside_block(self):
         result = inspect_text("")
         self.assertEqual(result["tokens"], [])
