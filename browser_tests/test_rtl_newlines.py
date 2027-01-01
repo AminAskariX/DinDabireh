@@ -1,0 +1,23 @@
+"""Synthetic source preservation across browser newline normalization."""
+import os
+import unittest
+from playwright.sync_api import sync_playwright
+
+
+class RTLNewlineTests(unittest.TestCase):
+    def test_dom_source_preserves_crlf_while_editor_normalizes(self):
+        source = '\U00010b00\r\nABC\r\U00010b35'
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None)
+            try:
+                page = browser.new_page()
+                page.set_content('<pre dir="rtl"></pre><textarea dir="rtl"></textarea>')
+                original = page.locator('pre')
+                editor = page.locator('textarea')
+                original.evaluate('(e,s)=>e.textContent=s', source)
+                editor.evaluate('(e,s)=>e.value=s', source)
+                self.assertEqual(original.text_content(), source)
+                self.assertEqual(editor.input_value(), source.replace('\r\n', '\n').replace('\r', '\n'))
+                self.assertEqual(original.evaluate('e=>getComputedStyle(e).direction'), 'rtl')
+            finally:
+                browser.close()
