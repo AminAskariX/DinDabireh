@@ -52,6 +52,26 @@ def inspect_text(original: str) -> dict:
     }
 
 
+
+def slice_source_utf16(original: str, start: int, end: int) -> str:
+    """Extract a logical selection without splitting a Unicode scalar.
+
+    Offsets refer to the original source, not a newline-normalized textarea.
+    Reject invalid boundaries rather than silently altering the source.
+    """
+    if type(start) is not int or type(end) is not int or not 0 <= start <= end:
+        raise ValueError("Invalid UTF-16 selection")
+    raw = original.encode("utf-16-le", errors="strict")
+    if end > len(raw) // 2:
+        raise ValueError("Selection exceeds source length")
+    for offset in (start, end):
+        if 0 < offset < len(raw) // 2:
+            unit = int.from_bytes(raw[offset * 2:offset * 2 + 2], "little")
+            if 0xDC00 <= unit <= 0xDFFF:
+                raise ValueError("Selection splits a Unicode scalar")
+    return raw[start * 2:end * 2].decode("utf-16-le")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="UTF-8 source file (not modified)")

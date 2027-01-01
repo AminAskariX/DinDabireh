@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from scripts.avestan import classify_code_point, is_avestan_letter
-from scripts.inspect_text import inspect_text
+from scripts.inspect_text import inspect_text, slice_source_utf16
 from scripts.build_avestan_inventory import build_inventory
 from test_avestan_inventory import fixture
 
@@ -58,6 +58,16 @@ class SourceInspectionTests(unittest.TestCase):
         self.assertEqual(result["utf16Length"], len(utf16) // 2)
         self.assertEqual(result["utf8ByteLength"], len(utf8))
         self.assertEqual(result["counts"]["avestan-letter"], 1)
+
+    def test_utf16_selection(self):
+        original = "A\U00010b00\r\n\U00010b35"
+        self.assertEqual(slice_source_utf16(original, 1, 3), original[1])
+        self.assertEqual(slice_source_utf16(original, 3, 5), "\r\n")
+        self.assertEqual(slice_source_utf16(original, 5, 7), original[-1])
+        self.assertEqual(slice_source_utf16(original, 7, 7), "")
+        for start, end in ((2, 2), (1, 2), (6, 7), (-1, 0), (0, 8), (3, 1), (True, 1)):
+            with self.subTest(start=start, end=end), self.assertRaises(ValueError):
+                slice_source_utf16(original, start, end)
 
     def test_empty_and_outside_block(self):
         result = inspect_text("")
