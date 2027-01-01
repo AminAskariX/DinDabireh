@@ -72,6 +72,14 @@ def slice_source_utf16(original: str, start: int, end: int) -> str:
     return raw[start * 2:end * 2].decode("utf-16-le")
 
 
+def replace_source_utf16(original: str, start: int, end: int, replacement: str) -> str:
+    """Replace a scalar-aligned logical range, preserving all other source text."""
+    slice_source_utf16(original, start, end)
+    replacement.encode("utf-16-le", errors="strict")
+    raw = original.encode("utf-16-le")
+    return (raw[:start * 2] + replacement.encode("utf-16-le") + raw[end * 2:]).decode("utf-16-le")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="UTF-8 source file (not modified)")

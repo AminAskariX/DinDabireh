@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from scripts.avestan import classify_code_point, is_avestan_letter
-from scripts.inspect_text import inspect_text, slice_source_utf16
+from scripts.inspect_text import inspect_text, slice_source_utf16, replace_source_utf16
 from scripts.build_avestan_inventory import build_inventory
 from test_avestan_inventory import fixture
 
@@ -81,6 +81,16 @@ class SourceInspectionTests(unittest.TestCase):
         for offset in set(range(boundaries[-1] + 1)) - set(boundaries):
             with self.subTest(offset=offset), self.assertRaises(ValueError):
                 slice_source_utf16(original, offset, offset)
+
+    def test_utf16_replacement(self):
+        original = "\ufeffA\U00010b00\r\n\u2067ف\u2069"
+        self.assertEqual(replace_source_utf16(original, 2, 4, "\U00010b35"), original[:2] + "\U00010b35" + original[3:])
+        self.assertEqual(replace_source_utf16(original, 4, 4, "X"), original[:3] + "X" + original[3:])
+        self.assertEqual(replace_source_utf16(original, 4, 6, ""), original[:3] + original[5:])
+        with self.assertRaises(ValueError):
+            replace_source_utf16(original, 3, 4, "")
+        with self.assertRaises(UnicodeError):
+            replace_source_utf16(original, 0, 0, "\ud800")
 
     def test_empty_and_outside_block(self):
         result = inspect_text("")
