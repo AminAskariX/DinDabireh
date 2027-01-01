@@ -106,6 +106,16 @@ def textarea_source_offset(original: str, offset: int) -> int:
     raise ValueError("Selection exceeds textarea length")
 
 
+def replace_textarea_selection(original: str, start: int, end: int, replacement: str) -> str:
+    """Apply a textarea selection to source without normalizing untouched lines."""
+    if type(start) is not int or type(end) is not int or start > end:
+        raise ValueError("Invalid textarea selection")
+    return replace_source_utf16(
+        original, textarea_source_offset(original, start),
+        textarea_source_offset(original, end), replacement,
+    )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="UTF-8 source file (not modified)")

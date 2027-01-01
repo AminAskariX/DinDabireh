@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from scripts.avestan import classify_code_point, is_avestan_letter
-from scripts.inspect_text import inspect_text, slice_source_utf16, replace_source_utf16, textarea_source_offset
+from scripts.inspect_text import inspect_text, slice_source_utf16, replace_source_utf16, textarea_source_offset, replace_textarea_selection
 from scripts.build_avestan_inventory import build_inventory
 from test_avestan_inventory import fixture
 
@@ -100,6 +100,15 @@ class SourceInspectionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 textarea_source_offset(original, offset)
         self.assertEqual(textarea_source_offset("", 0), 0)
+
+    def test_replace_textarea_selection(self):
+        original = "A\r\n\U00010b00\rف\n"
+        self.assertEqual(replace_textarea_selection(original, 2, 4, "X"), "A\r\nX\rف\n")
+        self.assertEqual(replace_textarea_selection(original, 1, 2, ""), "A\U00010b00\rف\n")
+        self.assertEqual(replace_textarea_selection(original, 4, 4, "Y"), "A\r\n\U00010b00Y\rف\n")
+        for start, end in ((3, 4), (4, 2), (0, 8), (True, 2)):
+            with self.assertRaises(ValueError):
+                replace_textarea_selection(original, start, end, "")
 
     def test_empty_and_outside_block(self):
         result = inspect_text("")
