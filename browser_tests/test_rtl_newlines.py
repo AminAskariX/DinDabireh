@@ -54,3 +54,23 @@ class RTLNewlineTests(unittest.TestCase):
                 self.assertEqual(editor.input_value(), source[0] + 'X' + source[2])
             finally:
                 browser.close()
+
+
+    def test_dom_range_offsets_preserve_original_newlines(self):
+        source = '\U00010b00\r\nA\r\U00010b35'
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None)
+            try:
+                page = browser.new_page()
+                page.set_content('<pre dir="rtl"></pre>')
+                pre = page.locator('pre')
+                pre.evaluate('(e,s)=>e.textContent=s', source)
+                offset = 0
+                for char in source:
+                    length = len(char.encode('utf-16-le')) // 2
+                    actual = pre.evaluate('''(e,s)=>{const r=document.createRange();r.setStart(e.firstChild,s[0]);r.setEnd(e.firstChild,s[1]);return r.toString()}''', [offset, offset+length])
+                    self.assertEqual(actual, char)
+                    offset += length
+                self.assertEqual(pre.text_content(), source)
+            finally:
+                browser.close()
