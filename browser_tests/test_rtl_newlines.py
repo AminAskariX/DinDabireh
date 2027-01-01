@@ -37,3 +37,20 @@ class RTLNewlineTests(unittest.TestCase):
                 self.assertEqual(page.locator('bdi').evaluate('e=>getComputedStyle(e).unicodeBidi'), 'isolate')
             finally:
                 browser.close()
+
+
+    def test_selection_preserves_logical_order(self):
+        source = '\U00010b00\U00010b01\U00010b02'
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None)
+            try:
+                page = browser.new_page()
+                page.set_content('<textarea dir="rtl"></textarea>')
+                editor = page.locator('textarea')
+                editor.fill(source)
+                editor.evaluate('e=>e.setSelectionRange(2,4)')
+                self.assertEqual(editor.evaluate('e=>e.value.slice(e.selectionStart,e.selectionEnd)'), source[1])
+                editor.evaluate('e=>e.setRangeText("X",2,4,"select")')
+                self.assertEqual(editor.input_value(), source[0] + 'X' + source[2])
+            finally:
+                browser.close()
