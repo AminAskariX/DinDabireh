@@ -74,3 +74,20 @@ class RTLNewlineTests(unittest.TestCase):
                 self.assertEqual(pre.text_content(), source)
             finally:
                 browser.close()
+
+
+    def test_isolated_source_in_ltr_container(self):
+        source = '\U00010b00\U00010b01'
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None)
+            try:
+                page = browser.new_page()
+                page.set_content('<div dir="ltr">ABC <bdi dir="rtl"></bdi> 123</div>')
+                span = page.locator('bdi')
+                span.evaluate('(e,s)=>e.textContent=s', source)
+                self.assertEqual(span.text_content(), source)
+                positions = span.evaluate('''e=>[0,2].map(i=>{const r=document.createRange();r.setStart(e.firstChild,i);r.setEnd(e.firstChild,i+2);return r.getBoundingClientRect().x})''')
+                self.assertGreater(positions[0], positions[1])
+                self.assertEqual(span.evaluate('e=>getComputedStyle(e).unicodeBidi'), 'isolate')
+            finally:
+                browser.close()
