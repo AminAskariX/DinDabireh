@@ -21,3 +21,19 @@ class RTLNewlineTests(unittest.TestCase):
                 self.assertEqual(original.evaluate('e=>getComputedStyle(e).direction'), 'rtl')
             finally:
                 browser.close()
+
+    def test_isolated_latin_label_does_not_change_source_order(self):
+        source = '\U00010b00\U00010b01'
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None)
+            try:
+                page = browser.new_page()
+                page.set_content('<div dir="rtl"><span id="a"></span> <bdi dir="ltr">ABC-123</bdi></div>')
+                span = page.locator('#a')
+                span.evaluate('(e,s)=>e.textContent=s', source)
+                self.assertEqual(span.text_content(), source)
+                positions = span.evaluate('''e=>[0,2].map(i=>{const r=document.createRange();r.setStart(e.firstChild,i);r.setEnd(e.firstChild,i+2);return r.getBoundingClientRect().x})''')
+                self.assertGreater(positions[0], positions[1])
+                self.assertEqual(page.locator('bdi').evaluate('e=>getComputedStyle(e).unicodeBidi'), 'isolate')
+            finally:
+                browser.close()
