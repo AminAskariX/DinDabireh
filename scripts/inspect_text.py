@@ -116,6 +116,18 @@ def replace_textarea_selection(original: str, start: int, end: int, replacement:
     )
 
 
+def source_textarea_offset(original: str, offset: int) -> int:
+    """Map a source UTF-16 boundary back to a textarea selection.
+
+    A boundary inside CRLF has no exact textarea representation.
+    """
+    prefix = slice_source_utf16(original, 0, offset)
+    if prefix.endswith("\r") and original[len(prefix):].startswith("\n"):
+        raise ValueError("Selection splits CRLF")
+    normalized = prefix.replace("\r\n", "\n").replace("\r", "\n")
+    return len(normalized.encode("utf-16-le")) // 2
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="UTF-8 source file (not modified)")
