@@ -38,5 +38,32 @@ class EditorRoundtripTests(unittest.TestCase):
                 browser.close()
 
 
+    def test_visual_bidi_order(self):
+        # Synthetic code points only; geometry tests visual order, not pronunciation.
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+            try:
+                page = browser.new_page()
+                page.set_content('<div dir="rtl" style="font-size:32px;white-space:pre"></div>')
+                result = page.locator("div").evaluate("""e => {
+                    e.textContent = String.fromCodePoint(0x10B00, 0x10B01) + ' ABC';
+                    const node = e.firstChild;
+                    const x = (start, end) => {
+                        const range = document.createRange();
+                        range.setStart(node, start);
+                        range.setEnd(node, end);
+                        return range.getBoundingClientRect().left;
+                    };
+                    return [x(0, 2), x(2, 4), x(5, 6), x(6, 7), x(7, 8),
+                            e.textContent];
+                }""")
+                self.assertGreater(result[0], result[1])
+                self.assertLess(result[2], result[3])
+                self.assertLess(result[3], result[4])
+                self.assertEqual(result[5], "\U00010b00\U00010b01 ABC")
+            finally:
+                browser.close()
+
+
 if __name__ == "__main__":
     unittest.main()
